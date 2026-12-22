@@ -1,0 +1,15 @@
+# Changelog
+
+[1.0.1](#101---2026-12-22) · [1.0.0](#100---2026-12-22)
+
+## 1.0.1 - 2026-12-22
+
+- The test menu has the same look as the other Sokenzane mods: same place, same layout, only the accent colour changes. Values and ON / OFF states line up on the right, and the panel scales with the screen height.
+- The test menu lists the last commands used, across all the Sokenzane test menus.
+
+## 1.0.0 - 2026-12-22
+
+- Added CHOMP-O! vending machines, six single-use products and a squeaky rubber duck.
+- Pay with loot, collect change in the tray or pull the return lever. The quota guard protects loot needed for extraction.
+- Thump jammed machines to free a purchase. Nearby monsters can hear it.
+- Added English and French, host settings, a PageUp test menu and support for Vending Spree in Taxman Contracts 1.7.0.
