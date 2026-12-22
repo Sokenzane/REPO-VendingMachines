@@ -11,7 +11,7 @@ namespace VendingMachines
     [BepInDependency("Sokenzane.SafeCracking", BepInDependency.DependencyFlags.SoftDependency)]
     public sealed class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "Sokenzane.VendingMachines", Version = "1.0.1";
+        public const string Guid = "Sokenzane.VendingMachines", Version = "1.0.2";
         internal static ManualLogSource Log;
 
         void Awake()

@@ -1,6 +1,10 @@
 # Changelog
 
-[1.0.1](#101---2026-12-22) · [1.0.0](#100---2026-12-22)
+[1.0.2](#102---2026-12-22) · [1.0.1](#101---2026-12-22) · [1.0.0](#100---2026-12-22)
+
+## 1.0.2 - 2026-12-22
+
+- Test menu: when you are dead, a machine now appears in front of your ghost or camera instead of next to your body, and "nearest machine" is measured from there.
 
 ## 1.0.1 - 2026-12-22
 

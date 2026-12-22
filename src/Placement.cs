@@ -78,12 +78,20 @@ namespace VendingMachines
             return true;
         }
 
+        /// <summary>Dev: where the player is. Once dead, the floor under the ghost or spectator camera, because the avatar stays where it died.</summary>
+        internal static Vector3 Viewer(PlayerAvatar me)
+        {
+            if (!me.isDisabled && !me.deadSet || !Camera.main) return me.transform.position;
+            var eye = Camera.main.transform.position;
+            return Physics.Raycast(eye, Vector3.down, out var floor, 5f, LayerMask.GetMask("Default"), QueryTriggerInteraction.Ignore) ? floor.point : eye;
+        }
+
         /// <summary>Dev: in front of the player, facing them, wall or not.</summary>
         public static bool InFrontOf(PlayerAvatar me, out Vector3 pos, out float yaw)
         {
             var cam = Camera.main ? Camera.main.transform : me.transform;
             var flat = Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized;
-            var near = me.transform.position + flat * 1.8f;
+            var near = Viewer(me) + flat * 1.8f;
             pos = default; yaw = 0;
             if (!Physics.Raycast(near + Vector3.up, Vector3.down, out var floor, 3f, Solid, QueryTriggerInteraction.Ignore)) return false;
             pos = floor.point;

@@ -14,7 +14,11 @@ namespace VendingMachines
         string result = "";
         const int Count = 12;
         void Awake() => Instance = this;
-        Machine Nearest() => Manager.Instance.State.Machines.OrderBy(m => (m.Pos - PlayerAvatar.instance.transform.position).sqrMagnitude).FirstOrDefault();
+        Machine Nearest()
+        {
+            var from = Placement.Viewer(PlayerAvatar.instance);
+            return Manager.Instance.State.Machines.OrderBy(m => (m.Pos - from).sqrMagnitude).FirstOrDefault();
+        }
 
         static string Action(int index) => index switch
         {
