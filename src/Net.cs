@@ -1,5 +1,5 @@
 using System;
-using System.Linq;
+using System.Collections.Generic;
 using ExitGames.Client.Photon;
 using Photon.Pun;
 using Photon.Realtime;
@@ -10,7 +10,7 @@ namespace VendingMachines
     internal sealed partial class Manager
     {
         const byte Code = 166;
-        const string Tag = "CHOMP1";
+        const string Tag = "CHOMP2";
         internal const int Return = 5, Knock = 6, Use = 7;
 
         static void Send(ReceiverGroup to, params object[] data)
@@ -21,7 +21,25 @@ namespace VendingMachines
 
         void Publish()
         {
-            if (SemiFunc.IsMultiplayer()) Send(ReceiverGroup.Others, Tag, State.Level, 0, JsonUtility.ToJson(State));
+            if (SemiFunc.IsMultiplayer()) {
+                var parts = Wire.Pack(State);
+                Send(ReceiverGroup.Others, Tag, State.Level, 0, parts[0], parts[1], parts[2]);
+                Roll();
+            }
+        }
+
+        // Host log: who runs the mod. Someone without it (or with an older version) sees no machine.
+        readonly HashSet<int> answered = new HashSet<int>();
+        float rollAt;
+        bool rolled;
+        void Roll()
+        {
+            if (rollAt == 0) { rollAt = Time.time + 25; return; }
+            if (rolled || Time.time < rollAt) return;
+            rolled = true;
+            foreach (var p in PhotonNetwork.PlayerListOthers)
+                if (!answered.Contains(p.ActorNumber))
+                    Plugin.Log.LogWarning($"{p.NickName} has not answered: Vending Machines is missing or older than {Plugin.Version} there, so they see no machine.");
         }
 
         internal static int Local => SemiFunc.IsMultiplayer() ? PhotonNetwork.LocalPlayer.ActorNumber : 1;
@@ -66,14 +84,21 @@ namespace VendingMachines
                     if (level != 0 && level == State.Level && op == 1 && data.Length == 6 &&
                         data[3] is int index && data[4] is int action && data[5] is int version)
                         Act(ev.Sender, index, action, version);
+                    if (level != 0 && level == State.Level && op == 3 && data[3] is string theirs && answered.Add(ev.Sender))
+                        Plugin.Log.LogInfo($"{PhotonNetwork.CurrentRoom.GetPlayer(ev.Sender)?.NickName} has the machines (Vending Machines {theirs}).");
                     return;
                 }
                 if (ev.Sender != PhotonNetwork.MasterClient?.ActorNumber) return;
-                if (op == 0 && data[3] is string payload && (State.Level == 0 || State.Level == level))
+                if (op == 0 && data.Length == 6 && data[3] is int[] ints && data[4] is float[] floats && data[5] is double[] times && (State.Level == 0 || State.Level == level))
                 {
-                    var snapshot = JsonUtility.FromJson<Snapshot>(payload);
-                    if (snapshot != null && snapshot.Level == level && snapshot.Machines.Count >= views.Count &&
-                        snapshot.Machines.All(m => m.Stock.Length == 5 && m.Prices.Length == 5)) State = snapshot;
+                    var snapshot = Wire.Unpack(level, ints, floats, times);
+                    if (snapshot == null || snapshot.Machines.Count < views.Count) return;
+                    if (State.Level == 0)
+                    {
+                        Plugin.Log.LogInfo($"Received {snapshot.Machines.Count} vending machine(s) from the host.");
+                        Send(ReceiverGroup.MasterClient, Tag, level, 3, Plugin.Version);
+                    }
+                    State = snapshot;
                 }
                 if (op == 2 && level == State.Level && data.Length == 7 && data[3] is int cue &&
                     data[4] is Vector3 pos && data[5] is int machine && data[6] is int id)

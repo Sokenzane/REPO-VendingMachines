@@ -66,6 +66,9 @@ namespace VendingMachines
             Spent.Clear();
             State = new Snapshot();
             attempts = 0;
+            answered.Clear();
+            rollAt = 0;
+            rolled = false;
             prompt = null;
             dirty = false;
         }

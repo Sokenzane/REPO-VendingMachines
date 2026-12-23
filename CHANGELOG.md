@@ -1,6 +1,11 @@
 # Changelog
 
-[1.0.2](#102---2026-12-22) · [1.0.1](#101---2026-12-22) · [1.0.0](#100---2026-12-22)
+[1.0.3](#103---2026-12-23) · [1.0.2](#102---2026-12-22) · [1.0.1](#101---2026-12-22) · [1.0.0](#100---2026-12-22)
+
+## 1.0.3 - 2026-12-23
+
+- Fixed multiplayer: only the host saw the vending machines. Everyone in the game needs 1.0.3.
+- The host's log now says which players have the mod and which do not.
 
 ## 1.0.2 - 2026-12-22
 
