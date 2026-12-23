@@ -4,8 +4,6 @@
 
 # Vending Machines
 
-[How to buy](#how-to-buy) · [Products](#products) · [Jams](#jams) · [Language](#language) · [Settings](#settings) · [For other mods](#for-other-mods) · [AI disclosure](#ai-disclosure) · [Source and license](#source-and-license)
-
 Listen for a hum in the corridors. One or two CHOMP-O! machines turn the loot you carry into supplies for this level.
 
 Everyone needs the mod and [REPOLib](https://thunderstore.io/c/repo/p/Zehs/REPOLib/). The host sets the rules. Works in solo and multiplayer.
@@ -19,7 +17,12 @@ Everyone needs the mod and [REPOLib](https://thunderstore.io/c/repo/p/Zehs/REPOL
 
 The machine refuses loot if taking it would leave too little for the remaining extraction points. It checks the total value available now. Break more loot later and you can still come up short.
 
-## Products
+## Products and jams
+
+Six products: Healing Can, Energy Bar, Smoke Grenade, Anti-Shock Foam, Flare and Mystery Ticket, from $2,000 to $5,000 at the start of a run. If a sale jams, press **E** on the cabinet to thump it.
+
+<details>
+<summary>What each product does and costs</summary>
 
 Grab a product and press **E** to use it once. Carry it in your hand or cart. Products stay in the current level and take no inventory slots.
 
@@ -34,17 +37,25 @@ Grab a product and press **E** to use it once. Carry it in your hand or cart. Pr
 
 Prices rise by 15% of the starting price per cleared level, up to three times that price, rounded to the nearest $100.
 
-## Jams
+</details>
+
+<details>
+<summary>Jams: how to free your purchase</summary>
 
 One sale in ten jams on average. Press **E** on the cabinet to thump it, hit it with a weapon, throw something hard at it or tumble into it. Each thump has a 35% chance of freeing your purchase. The fourth always works. Monsters within 15 metres hear every bang.
 
-## Language
+</details>
 
-Set `Language` in **1. General** to `Auto`, `English` or `French`. Auto follows the game. Each player can choose separately. The screen, prompts, menu and config descriptions switch languages. The lettering painted on the machine stays in English.
+## Installation
 
-## Settings
+Use a mod manager (r2modman, Thunderstore Mod Manager): it also installs BepInEx and REPOLib. By hand, copy `VendingMachines.dll` into `BepInEx/plugins/`.
+
+## Configuration
 
 Edit `BepInEx/config/Sokenzane.VendingMachines.cfg` or use REPOConfig.
+
+<details>
+<summary>All settings</summary>
 
 | Section | Settings |
 |---|---|
@@ -55,13 +66,32 @@ Edit `BepInEx/config/Sokenzane.VendingMachines.cfg` or use REPOConfig.
 | Mystery | ProductWeight (55), CashWeight (20), DuckWeight (25) |
 | Developer | DevMenuEnabled (off), DevMenuKey (PageUp) |
 
+</details>
+
+<details>
+<summary>Language: English and French</summary>
+
+Set `Language` in **1. General** to `Auto`, `English` or `French`. Auto follows the game. Each player can choose separately. The screen, prompts, menu and config descriptions switch languages. The lettering painted on the machine stays in English.
+
+</details>
+
+<details>
+<summary>Test menu (off by default)</summary>
+
 Enable the test menu and press **PageUp**, or open the optional Sokenzane Dev Hub with **F9**. Use ↑ / ↓ and Enter. The host can place a machine, add $10,000, restock, force the next jam, spawn supplies and check the quota.
 
-## For other mods
+</details>
+
+## With other mods
+
+<details>
+<summary>Vending Spree contract and API</summary>
 
 [Taxman Contracts](https://thunderstore.io/c/repo/p/Sokenzane/TaxmanContracts/) 1.7.0 adds **Vending Spree**. Buy three products as a team in one level.
 
 `VendingMachines.VendingMachinesApi` exposes `IsEnabled()`, `MachineCount()`, `StockCount()`, `PurchaseCount()` and `WasSpent(int instanceId)` on the host.
+
+</details>
 
 ## AI disclosure
 
