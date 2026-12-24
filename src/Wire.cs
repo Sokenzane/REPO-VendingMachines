@@ -53,7 +53,7 @@ namespace VendingMachines
                 for (int j = 0; j < 5; j++) m.Stock[j] = ints[i++];
                 for (int j = 0; j < 5; j++) m.Prices[j] = ints[i++];
                 if (m.Slot < -1 || m.Slot > 4 || m.Phase < Phase.Ready || m.Phase > Phase.Fault) return null;
-                foreach (int x in m.Stock) if (x < -1 || x > (int)Product.Mystery) return null;
+                foreach (int x in m.Stock) if (x < -1 || x > (int)Product.Mystery && x != (int)Product.Kibble) return null;
                 m.Pos = new Vector3(floats[f++], floats[f++], floats[f++]);
                 m.Yaw = floats[f++];
                 m.Started = times[t++];

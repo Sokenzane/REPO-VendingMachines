@@ -1,6 +1,10 @@
 # Changelog
 
-[1.0.4](#104---2026-12-24) · [1.0.3](#103---2026-12-23) · [1.0.2](#102---2026-12-22) · [1.0.1](#101---2026-12-22) · [1.0.0](#100---2026-12-22)
+[1.1.0](#110---2026-12-24) · [1.0.4](#104---2026-12-24) · [1.0.3](#103---2026-12-23) · [1.0.2](#102---2026-12-22) · [1.0.1](#101---2026-12-22) · [1.0.0](#100---2026-12-22)
+
+## 1.1.0 - 2026-12-24
+
+- With [Company Pet](https://thunderstore.io/c/repo/p/Sokenzane/CompanyPet/) installed and a dog in the crew, every machine sells a bag of kibble for $4,000 to $6,000. Press **E** next to the dog to feed it. Without Company Pet nothing changes.
 
 ## 1.0.4 - 2026-12-24
 

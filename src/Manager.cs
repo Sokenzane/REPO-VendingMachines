@@ -145,13 +145,14 @@ namespace VendingMachines
             State.Machines.Add(machine);
         }
 
-        internal static int Price(Product p) => Rules.Price(ModConfig.Prices[(int)p].Value,
+        internal static int Price(Product p) => p == Product.Kibble ? Count(ModConfig.KibbleMin.Value, ModConfig.KibbleMax.Value) * 1000 : Rules.Price(ModConfig.Prices[(int)p].Value,
             RunManager.instance.levelsCompleted, ModConfig.Growth.Value, ModConfig.Cap.Value);
 
         internal void Restock(Machine m)
         {
             var order = Enumerable.Range(0, 6).OrderBy(_ => Random.value).ToArray();
             int count = Count(ModConfig.SlotsMin.Value, ModConfig.SlotsMax.Value);
+            if (PetLink.HasPet) order[Random.Range(0, count)] = (int)Product.Kibble; // with a dog, every machine has a bag
             for (int i = 0; i < 5; i++)
             {
                 m.Stock[i] = i < count ? order[i] : -1;

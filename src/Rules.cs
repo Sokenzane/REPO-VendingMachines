@@ -2,12 +2,15 @@ using System;
 
 namespace VendingMachines
 {
-    internal enum Product { Can, Bar, Smoke, Foam, Flare, Mystery, Change, Duck }
+    internal enum Product { Can, Bar, Smoke, Foam, Flare, Mystery, Change, Duck, Kibble }
     internal enum Phase { Ready, Eating, Turning, Jammed, Falling, Returning, Refused, Short, Fault }
 
     // No Unity dependencies. Money uses the same whole dollars as RoundDirector.
     internal static class Rules
     {
+        /// <summary>Products with a use of their own. Tickets are money and the duck only squeaks.</summary>
+        internal static bool Usable(Product p) => p <= Product.Mystery || p == Product.Kibble;
+
         internal static int Price(int thousands, int cleared, int growth, int cap)
         {
             long percent = Math.Min(100L * cap, 100L + (long)Math.Max(0, cleared) * growth);

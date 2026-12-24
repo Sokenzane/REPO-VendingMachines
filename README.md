@@ -35,6 +35,8 @@ Grab a product and press **E** to use it once. Carry it in your hand or cart. Pr
 | Flare | $2,000 | Lights up about 12 metres for 30 seconds. Aim down to drop it or ahead to throw it. |
 | Mystery Ticket | $3,000 | Tear it for another product (55%), a cash ticket worth up to twice the price (20%) or a squeaky rubber duck (25%). |
 
+With [Company Pet](https://thunderstore.io/c/repo/p/Sokenzane/CompanyPet/) and a dog in the crew, every machine also sells a bag of **kibble** for $4,000 to $6,000. That price does not rise.
+
 Prices rise by 15% of the starting price per cleared level, up to three times that price, rounded to the nearest $100.
 
 </details>
@@ -61,7 +63,7 @@ Edit `BepInEx/config/Sokenzane.VendingMachines.cfg` or use REPOConfig.
 |---|---|
 | General | Enabled, Language, MachinesMin / MachinesMax (1–2), SlotsMin / SlotsMax (3–5) |
 | Economy | ProtectQuota (on), GrowthPercent (15), MaxMultiplier (3) |
-| Prices | CanK, BarK, SmokeK, FoamK, FlareK, MysteryK in thousands of dollars |
+| Prices | CanK, BarK, SmokeK, FoamK, FlareK, MysteryK, KibbleMinK / KibbleMaxK in thousands of dollars |
 | Jams | JamPercent (10), NoiseRadius (15 metres) |
 | Mystery | ProductWeight (55), CashWeight (20), DuckWeight (25) |
 | Developer | DevMenuEnabled (off), DevMenuKey (PageUp) |

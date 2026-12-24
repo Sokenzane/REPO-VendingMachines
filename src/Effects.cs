@@ -30,7 +30,7 @@ namespace VendingMachines
             if (!grab.grabbed || !body || !body.playerGrabbing.Contains(grab) || Prefabs.Id(body) != id ||
                 Vector3.Distance(eye.position, body.centerPoint) > 8) return;
             var g = body.GetComponent<Goods>();
-            if (!g || g.Used || g.Armed || g.Kind > Product.Mystery) return;
+            if (!g || g.Used || g.Armed || !Rules.Usable(g.Kind)) return;
             var pos = body.centerPoint;
             switch (g.Kind)
             {
@@ -48,6 +48,10 @@ namespace VendingMachines
                     if (!v || State.Effects.Any(e => e.Kind == Product.Foam && e.Valuable == v)) return;
                     AddEffect(Product.Foam, v.transform.position, 0, Prefabs.Id(v), v);
                     break;
+                case Product.Kibble:
+                    if (PetLink.Feed(pos)) break;
+                    Sound(Cue.Buzz, pos);
+                    return;
                 case Product.Mystery:
                     int a = ModConfig.ItemWeight.Value, b = ModConfig.CashWeight.Value, c = ModConfig.DuckWeight.Value;
                     var prize = Rules.Prize(a, b, c, Random.Range(0, Math.Max(1, a + b + c)), Random.Range(0, 5));

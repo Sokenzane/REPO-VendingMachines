@@ -49,4 +49,5 @@ for (int amount = 1; amount <= 100000; amount += 137)
         Check(Rules.Pay(ref second, 0, refund => refund == paid) && second == 0);
     }
 }
+Check(Enumerable.Range(0, 9).Where(i => !Rules.Usable((Product)i)).SequenceEqual(new[] { (int)Product.Change, (int)Product.Duck }));
 Console.WriteLine($"{checks} checks passed.");
