@@ -8,7 +8,6 @@ namespace VendingMachines
         internal static readonly string[] Fr = { "Canette de soins", "Barre énergétique", "Grenade fumigène", "Mousse antichoc", "Fusée éclairante", "Ticket mystère", "Bon de monnaie", "Canard en plastique" };
         internal static string Name(Product p) => (French ? Fr : En)[(int)p];
         internal static string Sold => T("SOLD OUT", "ÉPUISÉ");
-        internal static string Thump => T("Thump", "Donner un coup");
         internal static string Refund => T("Return credit", "Récupérer la monnaie");
         static readonly Dictionary<string, string> ConfigNamesFr = new Dictionary<string, string>
         {
