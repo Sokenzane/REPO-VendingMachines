@@ -1,6 +1,11 @@
 # Changelog
 
-[1.0.3](#103---2026-12-23) · [1.0.2](#102---2026-12-22) · [1.0.1](#101---2026-12-22) · [1.0.0](#100---2026-12-22)
+[1.0.4](#104---2026-12-24) · [1.0.3](#103---2026-12-23) · [1.0.2](#102---2026-12-22) · [1.0.1](#101---2026-12-22) · [1.0.0](#100---2026-12-22)
+
+## 1.0.4 - 2026-12-24
+
+- New on-screen texts: the game's own font, no more boxes, and your real key in yellow.
+- Aiming at a product shows its price and, if you don't have enough credit, how much is missing.
 
 ## 1.0.3 - 2026-12-23
 

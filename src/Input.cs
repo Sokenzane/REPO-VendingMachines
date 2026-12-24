@@ -5,12 +5,15 @@ namespace VendingMachines
     internal sealed partial class Manager
     {
         int focus = -1, button = -1;
-        string prompt;
+        string prompt, about;
+        bool warn;
+        readonly Hud hud = new Hud();
 
         void InputTick()
         {
             focus = button = -1;
-            prompt = null;
+            prompt = about = null;
+            warn = false;
             var me = PlayerAvatar.instance;
             if (!me || me.isDisabled || me.deadSet || !me.physGrabber || !Camera.main ||
                 (MenuManager.instance && MenuManager.instance.currentMenuPage) ||
@@ -21,17 +24,18 @@ namespace VendingMachines
             var held = grab.grabbed && grab.grabbedPhysGrabObject ? grab.grabbedPhysGrabObject.GetComponent<Goods>() : null;
             if (held && held.Kind <= Product.Mystery && !held.Used && !held.Armed)
             {
-                string hint = held.Kind switch
+                string key = Hud.Interact;
+                prompt = held.Kind switch
                 {
-                    Product.Foam => Lang.T("Aim at loot and spray", "Viser un objet et pulvériser"),
-                    Product.Smoke => Lang.T("Throw", "Lancer"),
-                    Product.Flare when cam.forward.y < -.65f => Lang.T("Light and drop", "Allumer et lâcher"),
-                    Product.Flare => Lang.T("Light and throw", "Allumer et lancer"),
-                    Product.Mystery => Lang.T("Tear", "Déchirer"),
-                    Product.Can when me.playerHealth && me.playerHealth.health >= me.playerHealth.maxHealth => Lang.T("Health full", "Santé au maximum"),
-                    _ => Lang.T("Use", "Utiliser")
+                    Product.Foam => Lang.T($"Aim at loot, press {key} to spray", $"Vise un objet, {key} pour pulvériser"),
+                    Product.Smoke => Lang.T($"Press {key} to throw", $"Appuie sur {key} pour lancer"),
+                    Product.Flare when cam.forward.y < -.65f => Lang.T($"Press {key} to light and drop", $"Appuie sur {key} pour allumer et lâcher"),
+                    Product.Flare => Lang.T($"Press {key} to light and throw", $"Appuie sur {key} pour allumer et lancer"),
+                    Product.Mystery => Lang.T($"Press {key} to tear it open", $"Appuie sur {key} pour le déchirer"),
+                    Product.Can when me.playerHealth && me.playerHealth.health >= me.playerHealth.maxHealth => Lang.T("Your health is full", "Ta santé est au maximum"),
+                    _ => Lang.T($"Press {key} to use", $"Appuie sur {key} pour utiliser")
                 };
-                prompt = Lang.Name(held.Kind) + "   [E] " + hint;
+                about = Lang.Name(held.Kind);
                 if (pressed) Request(Prefabs.Id(held), Use, 0);
                 return;
             }
@@ -43,15 +47,29 @@ namespace VendingMachines
             if (button < 0) return;
             var machine = State.Machines[focus];
             if (button < 5 && machine.Stock[button] < 0) { prompt = Lang.Sold; return; }
-            prompt = "[E] " + (button == Knock ? Lang.Thump : button == Return ? Lang.Refund + "  $" + machine.Credit : Cabinet.Offer(machine, button));
+            if (button == Knock) prompt = Lang.T($"Press {Hud.Interact} to thump it", $"Appuie sur {Hud.Interact} pour donner un coup");
+            else if (button == Return)
+            {
+                if (machine.Credit > 0) prompt = Lang.T($"Press {Hud.Interact} to get your ${machine.Credit} back", $"Appuie sur {Hud.Interact} pour récupérer tes ${machine.Credit}");
+                else prompt = Lang.T("No credit to give back", "Aucun crédit à rendre");
+            }
+            else
+            {
+                string name = Lang.Name((Product)machine.Stock[button]);
+                int price = machine.Prices[button];
+                prompt = Lang.T($"Press {Hud.Interact} to buy {name}", $"Appuie sur {Hud.Interact} pour acheter : {name}");
+                warn = machine.Credit < price;
+                about = warn ? Lang.T($"${price}, ${price - machine.Credit} short", $"${price}, il manque ${price - machine.Credit}") : "$" + price;
+            }
             if (pressed) Request(focus, button, machine.Revision);
         }
 
-        void OnGUI()
+        void LateUpdate()
         {
-            if (string.IsNullOrEmpty(prompt) || !InLevel) return;
-            float w = Mathf.Min(Screen.width, 480);
-            GUI.Box(new Rect((Screen.width - w) * .5f, Screen.height * .61f, w, 30), prompt);
+            if (prompt == null || !InLevel || Hud.MenuOpen) { hud.Hide(); return; }
+            hud.Begin(transform);
+            hud.Prompt(prompt, about, warn);
+            hud.End();
         }
     }
 }
