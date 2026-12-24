@@ -8,10 +8,11 @@ namespace VendingMachines
 {
     [BepInPlugin(Guid, "Vending Machines", Version)]
     [BepInDependency("REPOLib", BepInDependency.DependencyFlags.HardDependency)]
+    [BepInDependency(PetLink.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("Sokenzane.SafeCracking", BepInDependency.DependencyFlags.SoftDependency)]
     public sealed class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "Sokenzane.VendingMachines", Version = "1.0.4";
+        public const string Guid = "Sokenzane.VendingMachines", Version = "1.1.0";
         internal static ManualLogSource Log;
 
         void Awake()
@@ -32,7 +33,7 @@ namespace VendingMachines
     {
         internal static ConfigEntry<bool> Enabled, ProtectQuota, DevMenuEnabled;
         internal static ConfigEntry<string> DevMenuKey;
-        internal static ConfigEntry<int> Minimum, Maximum, SlotsMin, SlotsMax, Growth, Cap, Jam, Noise, ItemWeight, CashWeight, DuckWeight;
+        internal static ConfigEntry<int> Minimum, Maximum, SlotsMin, SlotsMax, Growth, Cap, Jam, Noise, ItemWeight, CashWeight, DuckWeight, KibbleMin, KibbleMax;
         internal static readonly ConfigEntry<int>[] Prices = new ConfigEntry<int>[6];
 
         internal static void Bind(ConfigFile f)
@@ -56,6 +57,8 @@ namespace VendingMachines
             for (int i = 0; i < defaults.Length; i++)
                 Prices[i] = Option(prices, ((Product)i) + "K", defaults[i], 1, 100, Lang.En[i] + " base price in $K.",
                     "Prix de départ en milliers de dollars.", Lang.Fr[i] + " (k$)");
+            KibbleMin = Option(prices, "KibbleMinK", 4, 1, 100, "Lowest price of a bag of kibble in $K. Sold while the crew has a dog from Company Pet.", "Prix le plus bas d'un sac de croquettes, en milliers de dollars. En vente quand l'équipe a un chien de Company Pet.", "Croquettes min (k$)");
+            KibbleMax = Option(prices, "KibbleMaxK", 6, 1, 100, "Highest price of a bag of kibble in $K.", "Prix le plus haut d'un sac de croquettes, en milliers de dollars.", "Croquettes max (k$)");
             Jam = Option(jam, "JamPercent", 10, 0, 100, "Chance of jamming per purchase (%).", "Risque de blocage par achat (%).", "Risque de blocage");
             Noise = Option(jam, "NoiseRadius", 15, 0, 100, "Thump noise radius in metres.", "Portée du bruit d'un coup en mètres.", "Portée du bruit");
             ItemWeight = Option(prizes, "ProductWeight", 55, 0, 1000, "Weight for another product.", "Poids d'un autre produit dans le tirage.", "Produit");

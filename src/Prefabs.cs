@@ -10,7 +10,7 @@ namespace VendingMachines
 {
     internal static class Prefabs
     {
-        static readonly PrefabRef[] Registered = new PrefabRef[8];
+        static readonly PrefabRef[] Registered = new PrefabRef[9];
         static Transform holder;
         internal static bool Ready => Registered.All(p => p != null);
 
@@ -66,7 +66,7 @@ namespace VendingMachines
                     Registered[i] = NetworkPrefabs.RegisterNetworkPrefab(go);
                     if (Registered[i] == null) throw new InvalidOperationException(go.name);
                 }
-                Plugin.Log.LogInfo("Registered eight level-only network prefabs.");
+                Plugin.Log.LogInfo("Registered nine level-only network prefabs.");
             }
             catch (Exception ex) { Plugin.Log.LogError(ex); }
         }

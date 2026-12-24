@@ -22,7 +22,7 @@ namespace VendingMachines
             bool pressed = SemiFunc.InputDown(InputKey.Interact);
             var grab = me.physGrabber;
             var held = grab.grabbed && grab.grabbedPhysGrabObject ? grab.grabbedPhysGrabObject.GetComponent<Goods>() : null;
-            if (held && held.Kind <= Product.Mystery && !held.Used && !held.Armed)
+            if (held && Rules.Usable(held.Kind) && !held.Used && !held.Armed)
             {
                 string key = Hud.Interact;
                 prompt = held.Kind switch
@@ -36,6 +36,13 @@ namespace VendingMachines
                     _ => Lang.T($"Press {key} to use", $"Appuie sur {key} pour utiliser")
                 };
                 about = Lang.Name(held.Kind);
+                if (held.Kind == Product.Kibble)
+                {
+                    string dog = PetLink.Name;
+                    if (!PetLink.HasPet) prompt = Lang.T("Nobody here eats this", "Personne ici ne mange ça");
+                    else if (PetLink.Food >= 95) prompt = Lang.T($"{dog} is full", $"{dog} n'a plus faim");
+                    else prompt = Lang.T($"Press {key} next to {dog} to feed it", $"Appuie sur {key} près de {dog} pour le nourrir");
+                }
                 if (pressed) Request(Prefabs.Id(held), Use, 0);
                 return;
             }

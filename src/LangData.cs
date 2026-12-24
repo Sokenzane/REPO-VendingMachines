@@ -4,8 +4,8 @@ namespace VendingMachines
 {
     internal static partial class Lang
     {
-        internal static readonly string[] En = { "Healing Can", "Energy Bar", "Smoke Grenade", "Anti-Shock Foam", "Flare", "Mystery Ticket", "Change Ticket", "Rubber Duck" };
-        internal static readonly string[] Fr = { "Canette de soins", "Barre énergétique", "Grenade fumigène", "Mousse antichoc", "Fusée éclairante", "Ticket mystère", "Bon de monnaie", "Canard en plastique" };
+        internal static readonly string[] En = { "Healing Can", "Energy Bar", "Smoke Grenade", "Anti-Shock Foam", "Flare", "Mystery Ticket", "Change Ticket", "Rubber Duck", "Kibble" };
+        internal static readonly string[] Fr = { "Canette de soins", "Barre énergétique", "Grenade fumigène", "Mousse antichoc", "Fusée éclairante", "Ticket mystère", "Bon de monnaie", "Canard en plastique", "Croquettes" };
         internal static string Name(Product p) => (French ? Fr : En)[(int)p];
         internal static string Sold => T("SOLD OUT", "ÉPUISÉ");
         internal static string Refund => T("Return credit", "Récupérer la monnaie");

@@ -1,6 +1,6 @@
 {
   "name": "VendingMachines",
-  "version_number": "1.0.4",
+  "version_number": "1.1.0",
   "website_url": "https://github.com/Sokenzane/REPO-VendingMachines",
   "description": "Feed loot to a vending machine and buy healing, stamina, smoke, foam, flares or a mystery ticket. Collect your change and thump the machine if it jams. Everyone needs the mod.",
   "dependencies": [

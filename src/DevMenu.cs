@@ -12,7 +12,7 @@ namespace VendingMachines
         internal bool IsOpen;
         int choice;
         string result = "";
-        const int Count = 12;
+        const int Count = 13;
         void Awake() => Instance = this;
         Machine Nearest()
         {
@@ -28,6 +28,7 @@ namespace VendingMachines
             3 => T("Jam next sale", "Bloquer le prochain achat"),
             10 => T("Print $5K ticket", "Imprimer un bon de 5 000 $"),
             11 => T("Spawn test valuable", "Faire apparaître un objet de valeur"),
+            12 => T("Give ", "Donner ") + Lang.Name(Product.Kibble),
             _ => T("Give ", "Donner ") + Lang.Name((Product)(index - 4))
         };
 
@@ -83,7 +84,7 @@ namespace VendingMachines
                 obj.GetComponent<ValuableObject>().dollarValueOverride = 9000;
                 return true;
             }
-            var kind = (Product)(choice - 4);
+            var kind = choice == 12 ? Product.Kibble : (Product)(choice - 4);
             return Prefabs.Spawn(kind, at, Quaternion.LookRotation(-cam.forward), kind == Product.Change ? 5000 : Manager.Price(kind));
         }
 

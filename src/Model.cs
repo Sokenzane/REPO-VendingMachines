@@ -83,6 +83,16 @@ namespace VendingMachines
             var node = new GameObject(name).transform;
             node.SetParent(parent, false);
             node.localPosition = pos;
+            if (name == nameof(Product.Kibble))
+            {
+                // Company Pet's own bag, travel size.
+                var bag = new GameObject("Bag").transform;
+                bag.SetParent(node, false);
+                bag.localPosition = Vector3.down * (Kibble.y / 2);
+                bag.localScale = Vector3.one * (Kibble.y / .30f);
+                if (PetLink.Build(bag)) return node;
+                name = nameof(Product.Can);
+            }
             if (Parts.TryGetValue(name, out var p))
             {
                 node.gameObject.AddComponent<MeshFilter>().sharedMesh = p.mesh;
@@ -90,6 +100,7 @@ namespace VendingMachines
             }
             return node;
         }
-        internal static Vector3 Size(Product p) => Parts[p.ToString()].mesh.bounds.size;
+        static readonly Vector3 Kibble = new Vector3(.126f, .21f, .084f);
+        internal static Vector3 Size(Product p) => p == Product.Kibble ? Kibble : Parts[p.ToString()].mesh.bounds.size;
     }
 }
