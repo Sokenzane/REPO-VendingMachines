@@ -4,7 +4,9 @@
 
 # Vending Machines
 
-Listen for a hum in the corridors. One or two CHOMP-O! machines turn the loot you carry into supplies for this level.
+**Adds vending machines that eat your loot and sell you healing, smoke or a mystery ticket. If one jams, hit it.**
+
+Listen for a hum in the corridors: that's a CHOMP-O! machine, and there are one or two to find.
 
 Everyone needs the mod and [REPOLib](https://thunderstore.io/c/repo/p/Zehs/REPOLib/). The host sets the rules. Works in solo and multiplayer.
 
