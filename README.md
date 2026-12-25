@@ -82,7 +82,7 @@ Set `Language` in **1. General** to `Auto`, `English` or `French`. Auto follows 
 <details>
 <summary>Test menu (off by default)</summary>
 
-Enable the test menu and press **PageUp**, or open the optional Sokenzane Dev Hub with **F9**. Use ↑ / ↓ and Enter. The host can place a machine, add $10,000, restock, force the next jam, spawn supplies and check the quota.
+Enable the test menu and press **PageUp**, or use the optional [Sokenzane Mods Dev Menu](https://thunderstore.io/c/repo/p/Sokenzane/Sokenzane_Mods_Dev_Menu/) (**F9**). Use ↑ / ↓ and Enter. The host can place a machine, add $10,000, restock, force the next jam, spawn supplies and check the quota.
 
 </details>
 

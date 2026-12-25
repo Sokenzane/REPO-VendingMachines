@@ -17,7 +17,7 @@ namespace VendingMachines
             var me = PlayerAvatar.instance;
             if (!me || me.isDisabled || me.deadSet || !me.physGrabber || !Camera.main ||
                 (MenuManager.instance && MenuManager.instance.currentMenuPage) ||
-                !SemiFunc.NoTextInputsActive() || (DevMenu.Instance && DevMenu.Instance.IsOpen)) return;
+                !SemiFunc.NoTextInputsActive() || DevCommand.MenuOpen) return;
             var cam = Camera.main.transform;
             bool pressed = SemiFunc.InputDown(InputKey.Interact);
             var grab = me.physGrabber;

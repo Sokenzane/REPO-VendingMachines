@@ -6,7 +6,7 @@ using static VendingMachines.Lang;
 
 namespace VendingMachines
 {
-    internal sealed class DevMenu : MonoBehaviour
+    internal sealed partial class DevMenu : MonoBehaviour
     {
         internal static DevMenu Instance;
         internal bool IsOpen;
@@ -44,11 +44,17 @@ namespace VendingMachines
             if (Manager.Host && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame))
             {
                 DevPanel.Remember("Vending Machines", Action(choice));
+                Go();
+            }
+        }
+
+        string Go()
+        {
                 result = Run() ? Action(choice) : !Prefabs.Ready ? T("Products failed to load, see the log", "Produits non chargés, voir le journal") :
                     choice >= 1 && choice <= 3 && Nearest() == null ? T("No machine in this level yet", "Aucun distributeur dans ce niveau") :
                     T("Unavailable or busy", "Indisponible ou occupé");
                 Plugin.Log.LogInfo("[Dev] " + result);
-            }
+                return result;
         }
 
         bool Run()
@@ -90,14 +96,23 @@ namespace VendingMachines
 
         float quotaAt;
         (long loose, long need, int haul) q;
-        static readonly Color Accent = new Color(.41f, .84f, 1f); // the machine's lamp
+        internal static readonly Color Accent = new Color(.41f, .84f, 1f); // the machine's lamp
         void OnGUI()
         {
             if (!IsOpen || !Manager.InLevel || !PlayerAvatar.instance || Event.current.type != EventType.Repaint) return;
             var m = Nearest();
             var rows = new DevPanel.Row[Count];
             for (int i = 0; i < Count; i++) rows[i] = i == 3 && m != null ? DevPanel.Row.Toggle(Action(i), m.ForceJam) : Action(i);
+            string key = ModConfig.DevMenuKey.Value;
+            DevPanel.Draw("Vending Machines", Accent, null, rows, choice, Manager.Host ? null : T("Host only.", "Hôte seulement."), result, Info(),
+                T($"Up/Down: choose   Enter: run   {key}: close", $"Haut/Bas : choisir   Entrée : lancer   {key} : fermer"));
+        }
+
+        internal System.Collections.Generic.IEnumerable<string> Info()
+        {
             var info = new System.Collections.Generic.List<string>();
+            if (!Manager.InLevel || !PlayerAvatar.instance) return info;
+            var m = Nearest();
             if (m != null)
             {
                 info.Add(T($"Nearest machine: ${m.Credit} credit, {m.Phase}", $"Distributeur le plus proche : {m.Credit} $ de crédit, {m.Phase}"));
@@ -109,9 +124,7 @@ namespace VendingMachines
                 info.Add(T($"Loose ${q.loose}   Haul ${q.haul}   Needed ${q.need}", $"Au sol {q.loose} $   Collecte {q.haul} $   Reste {q.need} $"));
                 info.Add(T("Quota guard: ", "Protection du quota : ") + (ModConfig.ProtectQuota.Value ? T("on", "oui") : T("off", "non")));
             }
-            string key = ModConfig.DevMenuKey.Value;
-            DevPanel.Draw("Vending Machines", Accent, null, rows, choice, Manager.Host ? null : T("Host only.", "Hôte seulement."), result, info,
-                T($"Up/Down: choose   Enter: run   {key}: close", $"Haut/Bas : choisir   Entrée : lancer   {key} : fermer"));
+            return info;
         }
     }
 }

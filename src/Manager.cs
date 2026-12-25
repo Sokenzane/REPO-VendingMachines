@@ -134,7 +134,7 @@ namespace VendingMachines
             State.Level = Random.Range(1, int.MaxValue);
             foreach (var spot in spots) Add(spot.pos, spot.yaw);
             dirty = true;
-            Plugin.Log.LogInfo($"Placed {spots.Count} vending machine(s).");
+            Plugin.Log.LogInfo($"Placed {spots.Count} vending machine(s), {Doors.Refused} spot(s) skipped near doors.");
         }
 
         internal void Add(Vector3 position, float angle)

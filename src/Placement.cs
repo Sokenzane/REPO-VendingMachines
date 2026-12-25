@@ -26,6 +26,7 @@ namespace VendingMachines
             // Path points as a backup (room middles), pushed to the side later by the wall search.
             foreach (var p in LevelGenerator.Instance.LevelPathPoints)
                 if (p && !p.inStartRoom && !(p.Room && p.Room.Truck)) candidates.Add(p.transform.position);
+            Doors.Find();
             candidates = candidates.OrderBy(_ => Random.value).ToList();
             foreach (var c in candidates)
             {
@@ -58,6 +59,7 @@ namespace VendingMachines
                     Vector3.Dot(top.normal, normal) < .94f) continue;
                 var rot = Quaternion.LookRotation(normal);
                 if (!Fits(spot, rot)) continue;
+                if (Doors.Hit(spot, rot, Half)) continue;
                 pos = spot;
                 yaw = rot.eulerAngles.y;
                 return true;
