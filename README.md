@@ -16,6 +16,7 @@ Everyone needs the mod and [REPOLib](https://thunderstore.io/c/repo/p/Zehs/REPOL
 2. Aim at a numbered button from within two metres. Check the price, then press **E**. Each machine carries three to five different products, one per button.
 3. Grab your purchase from the bottom tray. Check for a printed change ticket too, whatever the sticker says. Feed that ticket to another machine or put it in the extractor.
 4. Changed your mind? Aim at the small lever and press **E** for a ticket worth the full balance.
+5. Watch the risk on the screen. A machine that owes more than $5,000 in change can break down and keep half of it.
 
 The machine refuses loot if taking it would leave too little for the remaining extraction points. It checks the total value available now. Break more loot later and you can still come up short.
 
@@ -50,6 +51,22 @@ One sale in ten jams on average. Press **E** on the cabinet to thump it, hit it 
 
 </details>
 
+<details>
+<summary>Breakdowns: the risk of cashing in big loot</summary>
+
+A ticket is much lighter than a piano, so large change is a gamble. The screen and the prompt show the risk before you press.
+
+| Change to print | With a purchase | Without a purchase |
+|---|---:|---:|
+| Up to $5,000 | none | none |
+| $5,001 to $15,000 | 20% | 40% |
+| $15,001 to $30,000 | 40% | 60% |
+| Over $30,000 | 60% | 80% |
+
+When it breaks down, the machine coughs, smokes and spits out a torn ticket worth half the change. You still get what you bought. The machine is then out of order for the rest of the level, and monsters within 15 metres hear it. Cash won from a Mystery Ticket carries no risk.
+
+</details>
+
 ## Installation
 
 Use a mod manager (r2modman, Thunderstore Mod Manager): it also installs BepInEx and REPOLib. By hand, copy `VendingMachines.dll` into `BepInEx/plugins/`.
@@ -66,7 +83,7 @@ Edit `BepInEx/config/Sokenzane.VendingMachines.cfg` or use REPOConfig.
 | General | Enabled, Language, MachinesMin / MachinesMax (1–2), SlotsMin / SlotsMax (3–5) |
 | Economy | ProtectQuota (on), GrowthPercent (15), MaxMultiplier (3) |
 | Prices | CanK, BarK, SmokeK, FoamK, FlareK, MysteryK, KibbleMinK / KibbleMaxK in thousands of dollars |
-| Jams | JamPercent (10), NoiseRadius (15 metres) |
+| Jams | JamPercent (10), NoiseRadius (15 metres), BreakdownRiskPercent (100, 0 turns breakdowns off), BreakdownLossPercent (50) |
 | Mystery | ProductWeight (55), CashWeight (20), DuckWeight (25) |
 | Developer | DevMenuEnabled (off), DevMenuKey (PageUp) |
 
@@ -82,7 +99,7 @@ Set `Language` in **1. General** to `Auto`, `English` or `French`. Auto follows 
 <details>
 <summary>Test menu (off by default)</summary>
 
-Enable the test menu and press **PageUp**, or use the optional [Sokenzane Mods Dev Menu](https://thunderstore.io/c/repo/p/Sokenzane/Sokenzane_Mods_Dev_Menu/) (**F9**). Use ↑ / ↓ and Enter. The host can place a machine, add $10,000, restock, force the next jam, spawn supplies and check the quota.
+Enable the test menu and press **PageUp**, or use the optional [Sokenzane Mods Dev Menu](https://thunderstore.io/c/repo/p/Sokenzane/Sokenzane_Mods_Dev_Menu/) (**F9**). Use ↑ / ↓ and Enter. The host can place a machine, add $10,000, restock, force the next jam or breakdown, spawn supplies and check the quota.
 
 </details>
 
@@ -99,7 +116,7 @@ Enable the test menu and press **PageUp**, or use the optional [Sokenzane Mods D
 
 ## AI disclosure
 
-This mod was made with generative AI. The code, texts and 3D models were made by OpenAI GPT-6.3 Astra. The design document, icon and review were done by Anthropic's Claude. Sokenzane designed and directed the mod.
+This mod was made with generative AI. The code, texts and 3D models were made by OpenAI GPT-6.3 Astra. The design document, icon, review and the breakdowns of 1.2.0 were done by Anthropic's Claude. Sokenzane designed and directed the mod.
 
 ## Source and license
 

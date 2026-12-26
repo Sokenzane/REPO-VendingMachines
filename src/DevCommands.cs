@@ -26,6 +26,7 @@ namespace VendingMachines
             yield return Make("place", Items, () => T("Place a machine in front of me", "Placer un distributeur devant moi"), Do(0), blocked: Level);
             yield return Make("credit", Money, () => T("Add $10K to the nearest machine", "Ajouter 10 000 $ au distributeur"), Do(1), blocked: Machine);
             yield return Make("jam", Actions, () => Action(3), Do(3), on: () => Manager.InLevel && PlayerAvatar.instance && Nearest() is Machine m && m.ForceJam, blocked: Machine);
+            yield return Make("breakdown", Actions, () => Action(13), Do(13), on: () => Manager.InLevel && PlayerAvatar.instance && Nearest() is Machine m && m.ForceBreak, blocked: Machine);
             yield return Make("restock", Draws, () => Action(2), Do(2), blocked: Machine);
         }
     }

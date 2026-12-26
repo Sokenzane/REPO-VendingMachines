@@ -12,7 +12,7 @@ namespace VendingMachines
         internal bool IsOpen;
         int choice;
         string result = "";
-        const int Count = 13;
+        const int Count = 14;
         void Awake() => Instance = this;
         Machine Nearest()
         {
@@ -29,6 +29,7 @@ namespace VendingMachines
             10 => T("Print $5K ticket", "Imprimer un bon de 5 000 $"),
             11 => T("Spawn test valuable", "Faire apparaître un objet de valeur"),
             12 => T("Give ", "Donner ") + Lang.Name(Product.Kibble),
+            13 => T("Break down on the next change", "Panne à la prochaine monnaie"),
             _ => T("Give ", "Donner ") + Lang.Name((Product)(index - 4))
         };
 
@@ -51,7 +52,7 @@ namespace VendingMachines
         string Go()
         {
                 result = Run() ? Action(choice) : !Prefabs.Ready ? T("Products failed to load, see the log", "Produits non chargés, voir le journal") :
-                    choice >= 1 && choice <= 3 && Nearest() == null ? T("No machine in this level yet", "Aucun distributeur dans ce niveau") :
+                    (choice >= 1 && choice <= 3 || choice == 13) && Nearest() == null ? T("No machine in this level yet", "Aucun distributeur dans ce niveau") :
                     T("Unavailable or busy", "Indisponible ou occupé");
                 Plugin.Log.LogInfo("[Dev] " + result);
                 return result;
@@ -67,13 +68,14 @@ namespace VendingMachines
                 manager.Add(pos, yaw);
                 return true;
             }
-            if (choice <= 3)
+            if (choice <= 3 || choice == 13)
             {
                 var m = Nearest();
-                if (m == null || m.Phase != Phase.Ready) return false;
+                if (m == null || m.Phase != Phase.Ready && !(choice == 2 && m.Phase == Phase.Broken)) return false;
                 if (choice == 1) m.Credit = Mathf.Min(1 << 24, m.Credit + 10000);
                 if (choice == 2) manager.Restock(m);
                 if (choice == 3) m.ForceJam = true;
+                if (choice == 13) m.ForceBreak = true;
                 manager.Set(m, Phase.Ready);
                 return true;
             }
@@ -102,7 +104,7 @@ namespace VendingMachines
             if (!IsOpen || !Manager.InLevel || !PlayerAvatar.instance || Event.current.type != EventType.Repaint) return;
             var m = Nearest();
             var rows = new DevPanel.Row[Count];
-            for (int i = 0; i < Count; i++) rows[i] = i == 3 && m != null ? DevPanel.Row.Toggle(Action(i), m.ForceJam) : Action(i);
+            for (int i = 0; i < Count; i++) rows[i] = i == 3 && m != null ? DevPanel.Row.Toggle(Action(i), m.ForceJam) : i == 13 && m != null ? DevPanel.Row.Toggle(Action(i), m.ForceBreak) : Action(i);
             string key = ModConfig.DevMenuKey.Value;
             DevPanel.Draw("Vending Machines", Accent, null, rows, choice, Manager.Host ? null : T("Host only.", "Hôte seulement."), result, Info(),
                 T($"Up/Down: choose   Enter: run   {key}: close", $"Haut/Bas : choisir   Entrée : lancer   {key} : fermer"));

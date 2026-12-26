@@ -126,13 +126,13 @@ namespace VendingMachines
             go.SetActive(true);
         }
 
-        internal static Goods Spawn(Product kind, Vector3 point, Quaternion rotation, int amount)
+        internal static Goods Spawn(Product kind, Vector3 point, Quaternion rotation, int amount, bool torn = false)
         {
             GameObject go = null;
             try
             {
                 if (!Ready || !Manager.Host || (kind == Product.Change && amount <= 0)) return null;
-                go = NetworkPrefabs.SpawnNetworkPrefab(Registered[(int)kind], point, rotation, 0, new object[] { amount });
+                go = NetworkPrefabs.SpawnNetworkPrefab(Registered[(int)kind], point, rotation, 0, torn ? new object[] { amount, true } : new object[] { amount });
                 if (!go) return null;
                 if (!go.activeSelf) go.SetActive(true);
                 if (!go.activeInHierarchy || !go.GetComponent<PhysGrabObject>() ||
@@ -140,6 +140,7 @@ namespace VendingMachines
                     throw new InvalidOperationException("Incomplete vending spawn: " + kind);
                 var goods = go.GetComponent<Goods>();
                 goods.SetAmount(amount);
+                goods.Torn = torn;
                 return goods;
             }
             catch (Exception ex)
@@ -174,7 +175,7 @@ namespace VendingMachines
     {
         public Product Kind;
         internal int Amount;
-        internal bool Used, Armed;
+        internal bool Used, Armed, Torn;
         internal float FireAt;
         float squeakAt;
         TMPro.TextMeshPro ink;
@@ -183,12 +184,22 @@ namespace VendingMachines
         void Start()
         {
             var data = SemiFunc.IsMultiplayer() ? GetComponent<PhotonView>().InstantiationData : null;
-            if (data != null && data.Length == 1 && data[0] is int dollars) SetAmount(dollars);
+            if (data != null && data.Length >= 1 && data[0] is int dollars) SetAmount(dollars);
+            if (data != null && data.Length >= 2 && data[1] is bool torn) Torn = torn;
             if (Kind == Product.Change)
             {
-                ink = Cabinet.Label(transform, new Vector3(0, -.005f, .0027f), .09f, .04f, new Color(.09f, .055f, .1f));
+                ink = Cabinet.Label(transform, new Vector3(0, -.005f - (Torn ? Rip() : 0), .0027f), .09f, .04f, new Color(.09f, .055f, .1f));
                 ink.text = "$" + Amount;
             }
+        }
+
+        // Swaps the whole ticket for its torn half. Returns how far the paper was moved to stay centred.
+        float Rip()
+        {
+            var paper = GetComponentInChildren<MeshFilter>();
+            paper.sharedMesh = Model.TornTicket;
+            paper.GetComponent<BoxCollider>().size = Model.TornTicket.bounds.size;
+            return Model.TornShift;
         }
 
         internal void SetAmount(int dollars)

@@ -50,4 +50,30 @@ for (int amount = 1; amount <= 100000; amount += 137)
     }
 }
 Check(Enumerable.Range(0, 9).Where(i => !Rules.Usable((Product)i)).SequenceEqual(new[] { (int)Product.Change, (int)Product.Duck }));
+// Breakdowns: the table, the setting and its cap.
+Check(new[] { 5000, 5001, 15000, 15001, 30000, 30001 }.Select(c => Rules.Risk(c, true, 100)).SequenceEqual(new[] { 0, 20, 20, 40, 40, 60 }));
+Check(new[] { 5000, 5001, 15001, 30001 }.Select(c => Rules.Risk(c, false, 100)).SequenceEqual(new[] { 0, 40, 60, 80 }));
+Check(Rules.Risk(90000, false, 0) == 0 && Rules.Risk(90000, false, 200) == 100 && Rules.Risk(10000, true, 50) == 10);
+Check(Rules.Lost(38000, 50) == 19000 && Rules.Lost(5001, 50) == 2500 && Rules.Lost(1 << 24, 100) == 1 << 24);
+// Whatever a breakdown takes, the loot still loose covers the quota: the guard never counts the credit.
+var random = new Random(166);
+for (int level = 0; level < 2000; level++)
+{
+    long need = random.Next(5000, 60000);
+    var loot = Enumerable.Range(0, random.Next(3, 20)).Select(_ => random.Next(100, 30000)).ToList();
+    if (loot.Sum(x => (long)x) < need) continue;
+    int balance = 0, losses = random.Next(10, 101);
+    for (int step = 0; step < 60 && loot.Count > 0; step++)
+    {
+        int at = random.Next(loot.Count);
+        if (Rules.Deposit(balance, loot[at], loot.Sum(x => (long)x), need, out balance)) loot.RemoveAt(at);
+        if (balance > 0 && random.Next(3) == 0)
+        {
+            int kept = balance - (random.Next(2) == 0 ? Rules.Lost(balance, losses) : 0);
+            if (kept > 0) loot.Add(kept);
+            balance = 0;
+        }
+        Check(loot.Sum(x => (long)x) >= need);
+    }
+}
 Console.WriteLine($"{checks} checks passed.");

@@ -16,7 +16,7 @@ namespace VendingMachines
         public Phase Phase;
         public double Started;
         public int[] Stock = new int[5], Prices = new int[5];
-        [NonSerialized] internal bool ForceJam, JamNext;
+        [NonSerialized] internal bool ForceJam, JamNext, ForceBreak;
         [NonSerialized] internal float HitAt;
         [NonSerialized] internal ValuableObject Candidate;
         [NonSerialized] internal float Since;
@@ -29,7 +29,7 @@ namespace VendingMachines
     [Serializable]
     internal sealed class Snapshot
     {
-        public int Level, Purchases;
+        public int Level, Purchases, Risk, Loss; // Risk and Loss: the host's settings, shown before you press
         public List<Machine> Machines = new List<Machine>();
         public List<Effect> Effects = new List<Effect>();
     }
@@ -109,6 +109,8 @@ namespace VendingMachines
             }
             if (Host)
             {
+                State.Risk = ModConfig.Risk.Value;
+                State.Loss = ModConfig.Loss.Value;
                 for (int i = 0; i < State.Machines.Count; i++) Advance(i, State.Machines[i]);
                 UpdateEffects();
                 if (dirty || Time.time >= syncAt)
@@ -177,7 +179,7 @@ namespace VendingMachines
                 case Phase.Ready:
                     if (m.Empty)
                     {
-                        if (m.Credit > 0) Set(m, Phase.Returning);
+                        if (m.Credit > 0) Refund(m);
                     }
                     else Intake(m, views[index]);
                     break;
@@ -187,8 +189,14 @@ namespace VendingMachines
                 case Phase.Jammed: break;
                 case Phase.Falling:
                 case Phase.Returning:
-                    if (m.Age >= .73f) Deliver(m);
+                    if (m.Age < .73f) break;
+                    if (Fails(m)) Choke(m, index);
+                    else Deliver(m);
                     break;
+                case Phase.Choking:
+                    if (m.Age >= 1.5f) Deliver(m);
+                    break;
+                case Phase.Broken: break; // for the rest of the level
                 default:
                     if (m.Age >= (m.Phase == Phase.Eating ? .78f : 1.8f)) Set(m, Phase.Ready);
                     break;
@@ -203,16 +211,52 @@ namespace VendingMachines
             m.HitAt = Time.time + .4f;
             Set(m, Rules.Free(++m.Hits, Random.Range(0, 100)) ? Phase.Falling : Phase.Jammed);
             Sound(Cue.Bang, m.Pos, index);
+            Alert(m);
+        }
+
+        static void Alert(Machine m)
+        {
             int radius = ModConfig.Noise.Value;
             if (radius > 0) EnemyDirector.instance.SetInvestigate(m.World(Vector3.forward * .9f), radius);
         }
 
+        void Refund(Machine m)
+        {
+            m.Slot = -1;
+            Set(m, Phase.Returning);
+        }
+
+        /// <summary>Change printed by this button (or the lever), and the chance of a breakdown in percent.</summary>
+        internal (int change, int risk) Odds(Machine m, int action)
+        {
+            bool bought = action != Return;
+            int change = m.Credit - (bought ? m.Prices[action] : 0);
+            return (change, Rules.Risk(change, bought, State.Risk));
+        }
+
+        bool Fails(Machine m)
+        {
+            var (change, risk) = Odds(m, m.Phase == Phase.Falling ? m.Slot : Return);
+            if (change <= 0 || !m.ForceBreak && Random.Range(0, 100) >= risk) return false;
+            m.ForceBreak = false;
+            return true;
+        }
+
+        // The credit stays on the machine until Deliver has made both the product and the torn ticket.
+        void Choke(Machine m, int index)
+        {
+            Set(m, Phase.Choking);
+            Sound(Cue.Cough, m.Pos, index);
+            Alert(m);
+        }
+
         void Deliver(Machine m)
         {
-            bool sale = m.Phase == Phase.Falling;
+            bool broken = m.Phase == Phase.Choking, sale = m.Phase == Phase.Falling || broken && m.Slot >= 0;
             int price = sale ? m.Prices[m.Slot] : 0;
             Vector3 Tray(Product p, int lane) => m.World(new Vector3(Cabinet.X(lane), .275f + Model.Size(p).y / 2, .26f));
-            bool printing = m.Credit > price;
+            int lost = broken ? Rules.Lost(m.Credit - price, State.Loss) : 0;
+            bool printing = m.Credit - lost > price;
             bool paid = Rules.Pay(ref m.Credit, price, change =>
             {
                 Goods item = null;
@@ -222,8 +266,9 @@ namespace VendingMachines
                     item = Prefabs.Spawn(p, Tray(p, m.Slot), m.Rotation, price);
                     if (!item) return false;
                 }
-                if (change == 0) return true;
-                var ticket = Prefabs.Spawn(Product.Change, Tray(Product.Change, sale && m.Slot >= 2 ? 0 : 4), m.Rotation, change);
+                change -= lost;
+                if (change <= 0) return true;
+                var ticket = Prefabs.Spawn(Product.Change, Tray(Product.Change, sale && m.Slot >= 2 ? 0 : 4), m.Rotation, change, broken);
                 if (ticket) return true;
                 if (item) Prefabs.Rollback(item.gameObject);
                 return false;
@@ -234,8 +279,9 @@ namespace VendingMachines
                 m.Stock[m.Slot] = -1;
                 State.Purchases++;
             }
-            Set(m, Phase.Ready);
-            if (sale && printing) Sound(Cue.Printer, m.Pos);
+            Set(m, broken ? Phase.Broken : Phase.Ready);
+            if (broken) Plugin.Log.LogInfo($"A vending machine broke down and kept ${lost}.");
+            if ((sale || broken) && printing) Sound(Cue.Printer, m.Pos);
             Sound(Cue.Clunk, m.Pos);
         }
     }
