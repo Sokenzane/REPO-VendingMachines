@@ -1,6 +1,15 @@
 # Changelog
 
-[1.1.1](#111---2026-12-25) · [1.1.0](#110---2026-12-24) · [1.0.4](#104---2026-12-24) · [1.0.3](#103---2026-12-23) · [1.0.2](#102---2026-12-22) · [1.0.1](#101---2026-12-22) · [1.0.0](#100---2026-12-22)
+[1.1.3](#113---2026-12-26) · [1.1.2](#112---2026-12-25) · [1.1.1](#111---2026-12-25) · [1.1.0](#110---2026-12-24) · [1.0.4](#104---2026-12-24) · [1.0.3](#103---2026-12-23) · [1.0.2](#102---2026-12-22) · [1.0.1](#101---2026-12-22) · [1.0.0](#100---2026-12-22)
+
+## 1.1.3 - 2026-12-26
+
+- The mod's sounds now follow the game's sound effects and master volume.
+
+## 1.1.2 - 2026-12-25
+
+- Machines no longer stand where a door swings, on either side of it.
+- With [Sokenzane Mods Dev Menu](https://thunderstore.io/c/repo/p/Sokenzane/Sokenzane_Mods_Dev_Menu/) 1.8.0, the test commands are lines of its **F9** menu. Without it, the mod's own test menu works as before.
 
 ## 1.1.1 - 2026-12-25
 

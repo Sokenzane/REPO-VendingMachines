@@ -46,15 +46,32 @@ namespace VendingMachines
 
         internal static void Loop(GameObject go, Cue cue, float volume)
         {
-            var source = go.AddComponent<AudioSource>();
-            source.clip = Clip(cue);
-            source.spatialBlend = 1;
+            var source = Source(go, cue, volume);
+            source.playOnAwake = true; // starts again if the machine is switched off and on
             source.loop = true;
             source.maxDistance = 9;
-            source.volume = volume;
             source.Play();
         }
 
-        internal static void Play(Cue cue, Vector3 position) => AudioSource.PlayClipAtPoint(Clip(cue), position, .78f);
+        static AudioSource Source(GameObject go, Cue cue, float volume)
+        {
+            var source = go.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.clip = Clip(cue);
+            source.spatialBlend = 1;
+            source.volume = volume;
+            if (AudioManager.instance && AudioManager.instance.SoundMasterGroup) source.outputAudioMixerGroup = AudioManager.instance.SoundMasterGroup; // follows the game's volume settings
+            return source;
+        }
+
+        // Not PlayClipAtPoint: its source has no mixer group, so the game's volume settings would not apply.
+        internal static void Play(Cue cue, Vector3 position)
+        {
+            var go = new GameObject("CHOMP " + cue);
+            go.transform.position = position;
+            var source = Source(go, cue, .78f);
+            source.Play();
+            Object.Destroy(go, source.clip.length + .1f);
+        }
     }
 }
