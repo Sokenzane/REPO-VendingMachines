@@ -12,6 +12,21 @@ namespace VendingMachines
         static readonly System.Random random = new System.Random(166);
         static float Wave(float phase) => Mathf.Sin(2 * Mathf.PI * phase);
 
+        // The game's sliders start at 75%, which takes 3 dB off twice (effects, then master). This gives them back. The rest is in Level.
+        const float Boost = 1.55f, Level = 1.28f;
+
+        /// <summary>Louder samples. Peaks above 0.7 are rounded off instead of clipped.</summary>
+        static float[] Loud(float[] samples, float boost)
+        {
+            var louder = new float[samples.Length];
+            for (int i = 0; i < louder.Length; i++)
+            {
+                float x = samples[i] * boost, size = System.Math.Abs(x);
+                louder[i] = size <= .7f ? x : System.Math.Sign(x) * (.7f + .3f * (float)System.Math.Tanh((size - .7f) / .3f));
+            }
+            return louder;
+        }
+
         static AudioClip Clip(Cue cue)
         {
             if (clips.TryGetValue(cue, out var clip) && clip) return clip;
@@ -39,7 +54,7 @@ namespace VendingMachines
                 }, -1, 1);
             }
             clip = AudioClip.Create("CHOMP." + cue, data.Length, 1, rate, false);
-            clip.SetData(data, 0);
+            clip.SetData(Loud(data, Boost), 0);
             clips[cue] = clip;
             return clip;
         }
@@ -59,7 +74,7 @@ namespace VendingMachines
             source.playOnAwake = false;
             source.clip = Clip(cue);
             source.spatialBlend = 1;
-            source.volume = volume;
+            source.volume = volume * Level;
             if (AudioManager.instance && AudioManager.instance.SoundMasterGroup) source.outputAudioMixerGroup = AudioManager.instance.SoundMasterGroup; // follows the game's volume settings
             return source;
         }
