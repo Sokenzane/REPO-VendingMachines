@@ -3,14 +3,18 @@ using UnityEngine;
 
 namespace VendingMachines
 {
-    internal enum Cue { Hum, Gulp, Button, Whir, Clunk, Printer, Buzz, Bang, Squeak, Spray, Fizz, Pop }
+    internal enum Cue { Hum, Gulp, Button, Whir, Clunk, Printer, Buzz, Bang, Squeak, Spray, Fizz, Pop, Cough }
 
     internal static class Sfx
     {
         static readonly Dictionary<Cue, AudioClip> clips = new Dictionary<Cue, AudioClip>();
-        static readonly float[] durations = { 1, .53f, .12f, .46f, .65f, .73f, .45f, .85f, .28f, .6f, 1, .25f };
+        static readonly float[] durations = { 1, .53f, .12f, .46f, .65f, .73f, .45f, .85f, .28f, .6f, 1, .25f, 1.5f };
         static readonly System.Random random = new System.Random(166);
         static float Wave(float phase) => Mathf.Sin(2 * Mathf.PI * phase);
+
+        // One cough: a bark of air over a dropping, rattling motor.
+        static float Hack(float t, float noise) => t < 0 ? 0 : Mathf.Min(1, t * 90) * Mathf.Exp(-t * 11) *
+            (.5f * noise + .5f * Wave(118 * t - 95 * t * t) + .3f * Mathf.Sign(Wave(43 * t)));
 
         // The game's sliders start at 75%, which takes 3 dB off twice (effects, then master). This gives them back. The rest is in Level.
         const float Boost = 1.55f, Level = 1.28f;
@@ -50,6 +54,7 @@ namespace VendingMachines
                     Cue.Squeak => .57f * env * Wave(1210 * t + 1700 * t * t - 5600 * t * t * t),
                     Cue.Spray => .52f * noise * env * (1 - u),
                     Cue.Fizz => noise * (.18f + (noise > .97f ? .38f : 0)),
+                    Cue.Cough => Hack(t, noise) + Hack(t - .42f, noise) + Hack(t - .84f, noise) * 1.2f + .2f * env * u * Wave(150 * t - 38 * t * t),
                     _ => .78f * Wave(640 * t - 1050 * t * t) * Mathf.Exp(-t * 19)
                 }, -1, 1);
             }
@@ -59,13 +64,14 @@ namespace VendingMachines
             return clip;
         }
 
-        internal static void Loop(GameObject go, Cue cue, float volume)
+        internal static AudioSource Loop(GameObject go, Cue cue, float volume)
         {
             var source = Source(go, cue, volume);
             source.playOnAwake = true; // starts again if the machine is switched off and on
             source.loop = true;
             source.maxDistance = 9;
             source.Play();
+            return source;
         }
 
         static AudioSource Source(GameObject go, Cue cue, float volume)

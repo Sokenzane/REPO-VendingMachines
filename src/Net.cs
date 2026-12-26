@@ -10,7 +10,7 @@ namespace VendingMachines
     internal sealed partial class Manager
     {
         const byte Code = 166;
-        const string Tag = "CHOMP2";
+        const string Tag = "CHOMP3";
         internal const int Return = 5, Knock = 6, Use = 7;
 
         static void Send(ReceiverGroup to, params object[] data)
@@ -125,7 +125,7 @@ namespace VendingMachines
             if (m.Phase != Phase.Ready) return;
             if (action == Return)
             {
-                if (m.Credit > 0) { Set(m, Phase.Returning); Sound(Cue.Printer, m.Pos); }
+                if (m.Credit > 0) { Refund(m); Sound(Cue.Printer, m.Pos); }
                 return;
             }
             if (m.Stock[action] < 0) return;

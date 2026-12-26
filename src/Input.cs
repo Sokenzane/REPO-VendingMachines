@@ -51,14 +51,16 @@ namespace VendingMachines
             if (!cabinet || cabinet.Index >= State.Machines.Count) return;
             focus = cabinet.Index;
             button = cabinet.Aim(hit.point);
-            if (button < 0) return;
             var machine = State.Machines[focus];
+            if (machine.Phase == Phase.Broken) { prompt = Lang.T("Out of order", "En panne"); return; }
+            if (button < 0) return;
             if (button < 5 && machine.Stock[button] < 0) { prompt = Lang.Sold; return; }
             if (button == Knock) prompt = Lang.T($"Press {Hud.Interact} to thump it", $"Appuie sur {Hud.Interact} pour donner un coup");
             else if (button == Return)
             {
                 if (machine.Credit > 0) prompt = Lang.T($"Press {Hud.Interact} to get your ${machine.Credit} back", $"Appuie sur {Hud.Interact} pour récupérer tes ${machine.Credit}");
                 else prompt = Lang.T("No credit to give back", "Aucun crédit à rendre");
+                Warn(machine);
             }
             else
             {
@@ -67,8 +69,20 @@ namespace VendingMachines
                 prompt = Lang.T($"Press {Hud.Interact} to buy {name}", $"Appuie sur {Hud.Interact} pour acheter : {name}");
                 warn = machine.Credit < price;
                 about = warn ? Lang.T($"${price}, ${price - machine.Credit} short", $"${price}, il manque ${price - machine.Credit}") : "$" + price;
+                Warn(machine);
             }
             if (pressed) Request(focus, button, machine.Revision);
+        }
+
+        // Says before you press what a breakdown would cost.
+        void Warn(Machine m)
+        {
+            var (change, risk) = Odds(m, button);
+            if (risk <= 0) return;
+            int lost = Rules.Lost(change, State.Loss);
+            warn = true;
+            about = (about == null ? "" : about + ". ") + Lang.T($"{risk}% risk of a breakdown, you would lose ${lost}",
+                $"{risk} % de risque de panne, tu perdrais ${lost}");
         }
 
         void LateUpdate()

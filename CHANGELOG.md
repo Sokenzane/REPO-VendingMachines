@@ -1,6 +1,14 @@
 # Changelog
 
-[1.1.4](#114---2026-12-26) · [1.1.3](#113---2026-12-26) · [1.1.2](#112---2026-12-25) · [1.1.1](#111---2026-12-25) · [1.1.0](#110---2026-12-24) · [1.0.4](#104---2026-12-24) · [1.0.3](#103---2026-12-23) · [1.0.2](#102---2026-12-22) · [1.0.1](#101---2026-12-22) · [1.0.0](#100---2026-12-22)
+[1.2.0](#120---2026-12-26) · [1.1.4](#114---2026-12-26) · [1.1.3](#113---2026-12-26) · [1.1.2](#112---2026-12-25) · [1.1.1](#111---2026-12-25) · [1.1.0](#110---2026-12-24) · [1.0.4](#104---2026-12-24) · [1.0.3](#103---2026-12-23) · [1.0.2](#102---2026-12-22) · [1.0.1](#101---2026-12-22) · [1.0.0](#100---2026-12-22)
+
+## 1.2.0 - 2026-12-26
+
+- Large change is now a gamble. Above $5,000 of change, the machine can break down: 20%, then 40% above $15,000 and 60% above $30,000, plus 20 points if you buy nothing.
+- A machine that breaks down coughs, smokes and prints a torn ticket worth half the change. You keep your purchase. It stays out of order for the rest of the level, and the noise attracts nearby monsters.
+- The screen and the prompt show the risk, and what you would lose, before you press.
+- New host settings: `BreakdownRiskPercent` (0 turns breakdowns off) and `BreakdownLossPercent`.
+- Everyone in the game needs 1.2.0. Players with an older version see no machines.
 
 ## 1.1.4 - 2026-12-26
 

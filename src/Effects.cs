@@ -248,6 +248,32 @@ namespace VendingMachines
             return material;
         }
 
+        /// <summary>Smoke out of a broken machine's teeth. The cabinet sets how thick it is.</summary>
+        internal static ParticleSystem Exhaust(Transform parent, Vector3 pos)
+        {
+            var obj = new GameObject("Exhaust");
+            obj.transform.SetParent(parent, false);
+            obj.transform.localPosition = pos;
+            var particles = obj.AddComponent<ParticleSystem>();
+            particles.Stop();
+            particles.GetComponent<ParticleSystemRenderer>().sharedMaterial = Mist();
+            var main = particles.main;
+            main.startLifetime = 1.9f;
+            main.startSpeed = .22f;
+            main.startSize = .34f;
+            main.startColor = new Color(.24f, .24f, .26f, .5f);
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var shape = particles.shape;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = .09f;
+            var lift = particles.velocityOverLifetime;
+            lift.enabled = true;
+            lift.space = ParticleSystemSimulationSpace.World;
+            lift.y = .5f;
+            particles.Play();
+            return particles;
+        }
+
         internal static GameObject Make(Product kind, Vector3 pos, Transform parent)
         {
             var obj = new GameObject(kind + " effect");

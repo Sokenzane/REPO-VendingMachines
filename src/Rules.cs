@@ -3,7 +3,7 @@ using System;
 namespace VendingMachines
 {
     internal enum Product { Can, Bar, Smoke, Foam, Flare, Mystery, Change, Duck, Kibble }
-    internal enum Phase { Ready, Eating, Turning, Jammed, Falling, Returning, Refused, Short, Fault }
+    internal enum Phase { Ready, Eating, Turning, Jammed, Falling, Returning, Refused, Short, Fault, Choking, Broken }
 
     // No Unity dependencies. Money uses the same whole dollars as RoundDirector.
     internal static class Rules
@@ -44,6 +44,19 @@ namespace VendingMachines
             credit = 0;
             return true;
         }
+
+        /// <summary>Chance in percent that the machine breaks down while printing this much change.</summary>
+        /// <param name="scale">The host's setting: 100 is the table below, 0 turns breakdowns off.</param>
+        internal static int Risk(int change, bool bought, int scale)
+        {
+            if (change <= 5000) return 0;
+            int risk = change <= 15000 ? 20 : change <= 30000 ? 40 : 60;
+            if (!bought) risk += 20;
+            return Math.Min(100, risk * scale / 100);
+        }
+
+        /// <summary>What a breakdown takes from the change. The torn ticket is worth the rest.</summary>
+        internal static int Lost(int change, int percent) => (int)((long)change * percent / 100);
 
         internal static bool Free(int thump, int roll) => thump >= 4 || roll < 35;
         internal static Product Prize(int item, int cash, int duck, int roll, int choice)

@@ -17,6 +17,9 @@ namespace VendingMachines
         readonly List<Material> owned = new List<Material>();
         Transform rig, flap, lever;
         Light lamp;
+        Material header;
+        AudioSource hum;
+        ParticleSystem exhaust;
         TextMeshPro display;
         float shakeUntil;
         internal static float X(int i) => (2 - i) * .172f;
@@ -86,7 +89,7 @@ namespace VendingMachines
             glass.EnableKeyword("_ALPHABLEND_ON");
             glass.renderQueue = 3000;
             glass.color = new Color(.65f, .85f, 1, .14f);
-            Own(Model.Node("Header", rig, new Vector3(0, 1.79f, .418f))).SetColor("_EmissionColor", new Color(.5f, .77f, 1));
+            header = Own(Model.Node("Header", rig, new Vector3(0, 1.79f, .418f)));
             var face = Own(Model.Node("Screen", rig, new Vector3(-.297f, 1.049f, .422f)));
             face.color = Color.black;
             face.SetColor("_EmissionColor", new Color(.02f, .08f, .1f));
@@ -116,7 +119,7 @@ namespace VendingMachines
             lamp = Model.Node("Glow", rig, new Vector3(0, 1.32f, .64f)).gameObject.AddComponent<Light>();
             lamp.color = new Color(.41f, .84f, 1);
             lamp.range = 2.4f;
-            Sfx.Loop(gameObject, Cue.Hum, .12f);
+            hum = Sfx.Loop(gameObject, Cue.Hum, .12f);
         }
 
         void OnDestroy() { foreach (var m in owned) if (m) Destroy(m); }
@@ -190,9 +193,20 @@ namespace VendingMachines
         internal void Draw(Machine m, int hover)
         {
             float t = m.Age;
-            bool jam = m.Phase == Phase.Jammed;
-            rig.localPosition = Vector3.right * (Mathf.Max(0, shakeUntil - Time.time) * .064f * Mathf.Sin(Time.time * 92));
-            lamp.intensity = jam && Mathf.Sin(Time.time * 23) < 0 ? .08f : .85f;
+            bool jam = m.Phase == Phase.Jammed, choking = m.Phase == Phase.Choking, dead = m.Phase == Phase.Broken;
+            float cough = choking ? .02f * Mathf.Exp(-6 * (t % .42f)) : 0; // in time with Cue.Cough
+            rig.localPosition = Vector3.right * ((Mathf.Max(0, shakeUntil - Time.time) * .064f + cough) * Mathf.Sin(Time.time * 92));
+            lamp.intensity = dead ? Mathf.PerlinNoise(Time.time * 4, Index * 7.3f) > .74f ? .22f : 0 :
+                (jam || choking) && Mathf.Sin(Time.time * 23) < 0 ? .08f : .85f;
+            header.SetColor("_EmissionColor", new Color(.5f, .77f, 1) * Mathf.Clamp01(dead || choking ? lamp.intensity : 1));
+            hum.mute = dead;
+            if (choking || dead)
+            {
+                if (!exhaust) exhaust = Clouds.Exhaust(transform, new Vector3(.157f, 1.06f, .5f));
+                var emission = exhaust.emission;
+                emission.rateOverTime = choking ? 34 : 5;
+            }
+            else if (exhaust) { Destroy(exhaust.gameObject); exhaust = null; }
             float open = m.Phase == Phase.Eating ? Mathf.Clamp01(Mathf.Min(t, .76f - t) * 6) : 0;
             flap.localRotation = Quaternion.Euler(82 * open, 0, 0);
             lever.localRotation = Quaternion.Euler(m.Phase == Phase.Returning ? -30 * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / .66f)) : 0, 0, 0);
@@ -204,16 +218,17 @@ namespace VendingMachines
                     Phase.Turning => .5f * Mathf.Clamp01(t / .46f),
                     Phase.Jammed => .5f,
                     Phase.Falling => .5f + .5f * Mathf.Clamp01(t / .25f),
+                    Phase.Choking => 1,
                     _ => 0
                 };
                 coils[i].localRotation = Quaternion.Euler(0, 0, -360 * turn);
                 keys[i].localPosition = Key(i) - Vector3.forward * (turn > 0 && turn < .18f ? .001f : 0);
-                lights[i].SetColor("_EmissionColor", hover == i ? Color.yellow * 2 : m.Stock[i] < 0 ? Color.red * .45f : Color.cyan * .32f);
+                lights[i].SetColor("_EmissionColor", dead ? Color.black : hover == i ? Color.yellow * 2 : m.Stock[i] < 0 ? Color.red * .45f : Color.cyan * .32f);
                 string name = m.Stock[i] < 0 ? null : ((Product)m.Stock[i]).ToString();
                 if (stock[i] && stock[i].name != name) { Destroy(stock[i].gameObject); stock[i] = null; }
                 if (name == null) continue;
                 if (!stock[i]) stock[i] = Model.Node(name, rig, Vector3.zero);
-                float fall = active && m.Phase == Phase.Falling ? Mathf.Clamp01((t - .25f) / .48f) : 0;
+                float fall = active && m.Phase == Phase.Falling ? Mathf.Clamp01((t - .25f) / .48f) : active && choking ? 1 : 0;
                 stock[i].localPosition = new Vector3(X(i), Mathf.Lerp(1.333f, .275f, fall * fall) + Model.Size((Product)m.Stock[i]).y / 2, .126f + .134f * turn);
             }
             string text = m.Phase switch
@@ -222,11 +237,18 @@ namespace VendingMachines
                 Phase.Refused => Lang.T("KEEP IT. THE TAXMAN NEEDS IT.", "GARDE ÇA. LE FISC EN A BESOIN."),
                 Phase.Short => Lang.T("MORE LOOT", "CRÉDIT INSUFFISANT"),
                 Phase.Fault => Lang.T("ERROR. CREDIT RESTORED", "ERREUR. CRÉDIT RESTITUÉ"),
+                Phase.Choking => Lang.T("KOFF! KOFF!", "KOF ! KOF !"),
+                Phase.Broken => Lang.T("OUT OF ORDER", "EN PANNE"),
                 Phase.Returning => Lang.T("PRINTING", "IMPRESSION"),
                 _ => hover >= 0 && hover < 5 ? Offer(m, hover) : hover == Manager.Return ? Lang.Refund :
                     m.Empty ? Lang.Sold : Lang.T("CREDIT", "CRÉDIT")
             };
-            if (m.Phase != Phase.Refused) text += "\n$" + m.Credit;
+            if (m.Phase != Phase.Refused && !dead) text += "\n$" + m.Credit;
+            if (m.Phase == Phase.Ready && (hover == Manager.Return || hover >= 0 && hover < 5 && m.Stock[hover] >= 0))
+            {
+                int risk = Manager.Instance.Odds(m, hover).risk;
+                if (risk > 0) text += "\n" + Lang.T($"RISK {risk}%", $"RISQUE {risk} %");
+            }
             if (display.text != text) display.text = text;
         }
     }

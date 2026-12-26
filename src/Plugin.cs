@@ -12,7 +12,7 @@ namespace VendingMachines
     [BepInDependency("Sokenzane.SafeCracking", BepInDependency.DependencyFlags.SoftDependency)]
     public sealed class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "Sokenzane.VendingMachines", Version = "1.1.4";
+        public const string Guid = "Sokenzane.VendingMachines", Version = "1.2.0";
         internal static ManualLogSource Log;
 
         void Awake()
@@ -33,7 +33,7 @@ namespace VendingMachines
     {
         internal static ConfigEntry<bool> Enabled, ProtectQuota, DevMenuEnabled;
         internal static ConfigEntry<string> DevMenuKey;
-        internal static ConfigEntry<int> Minimum, Maximum, SlotsMin, SlotsMax, Growth, Cap, Jam, Noise, ItemWeight, CashWeight, DuckWeight, KibbleMin, KibbleMax;
+        internal static ConfigEntry<int> Minimum, Maximum, SlotsMin, SlotsMax, Growth, Cap, Jam, Noise, Risk, Loss, ItemWeight, CashWeight, DuckWeight, KibbleMin, KibbleMax;
         internal static readonly ConfigEntry<int>[] Prices = new ConfigEntry<int>[6];
 
         internal static void Bind(ConfigFile f)
@@ -60,7 +60,10 @@ namespace VendingMachines
             KibbleMin = Option(prices, "KibbleMinK", 4, 1, 100, "Lowest price of a bag of kibble in $K. Sold while the crew has a dog from Company Pet.", "Prix le plus bas d'un sac de croquettes, en milliers de dollars. En vente quand l'équipe a un chien de Company Pet.", "Croquettes min (k$)");
             KibbleMax = Option(prices, "KibbleMaxK", 6, 1, 100, "Highest price of a bag of kibble in $K.", "Prix le plus haut d'un sac de croquettes, en milliers de dollars.", "Croquettes max (k$)");
             Jam = Option(jam, "JamPercent", 10, 0, 100, "Chance of jamming per purchase (%).", "Risque de blocage par achat (%).", "Risque de blocage");
-            Noise = Option(jam, "NoiseRadius", 15, 0, 100, "Thump noise radius in metres.", "Portée du bruit d'un coup en mètres.", "Portée du bruit");
+            Noise = Option(jam, "NoiseRadius", 15, 0, 100, "Noise radius of a thump or a breakdown in metres.", "Portée du bruit d'un coup ou d'une panne en mètres.", "Portée du bruit");
+            Risk = Option(jam, "BreakdownRiskPercent", 100, 0, 200, "How often a machine breaks down when it owes a lot of change, compared with normal (%). 100: no risk up to $5K of change, then 20%, 40% above $15K and 60% above $30K, plus 20 points without a purchase. 0: never.",
+                "Fréquence des pannes quand le distributeur doit rendre beaucoup de monnaie, par rapport à la normale (%). 100 : aucun risque jusqu'à 5 000 $ à rendre, puis 20 %, 40 % au-delà de 15 000 $ et 60 % au-delà de 30 000 $, plus 20 points sans achat. 0 : jamais.", "Risque de panne");
+            Loss = Option(jam, "BreakdownLossPercent", 50, 10, 100, "Share of the change lost in a breakdown (%).", "Part de la monnaie perdue lors d'une panne (%).", "Perte en cas de panne");
             ItemWeight = Option(prizes, "ProductWeight", 55, 0, 1000, "Weight for another product.", "Poids d'un autre produit dans le tirage.", "Produit");
             CashWeight = Option(prizes, "CashWeight", 20, 0, 1000, "Weight for a cash prize.", "Poids d'un gain en argent dans le tirage.", "Argent");
             DuckWeight = Option(prizes, "DuckWeight", 25, 0, 1000, "Weight for a rubber duck.", "Poids du canard dans le tirage.", "Canard");
